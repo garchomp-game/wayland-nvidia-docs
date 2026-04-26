@@ -27,12 +27,17 @@ CHROME_BIN=${CHROME_BIN:-/usr/bin/google-chrome-stable}
 [ -x "$CHROME_BIN" ] || { echo "$CHROME_BIN not executable" >&2; exit 127; }
 
 # Wayland ozone + NVIDIA proprietary EGL の dma-buf interop は壊れる
-# (eglCreateImage 0x3004 で gpu-process が落ちる) ため、Xwayland 経由に固定
+# (eglCreateImage 0x3004 で gpu-process が落ちる) ため、Xwayland 経由に固定。
+# Xwayland 経路は Wayland text-input が使えないので、fcitx5 用の env も
+# 併せて設定する (詳細: troubleshooting/ime-broken-on-xwayland)。
 exec env \
   __NV_PRIME_RENDER_OFFLOAD=1 \
   __GLX_VENDOR_LIBRARY_NAME=nvidia \
   __EGL_VENDOR_LIBRARY_FILENAMES=/usr/share/glvnd/egl_vendor.d/10_nvidia.json \
   __VK_LAYER_NV_optimus=NVIDIA_only \
+  GTK_IM_MODULE=fcitx \
+  QT_IM_MODULE=fcitx \
+  XMODIFIERS=@im=fcitx \
   "$CHROME_BIN" \
     --ozone-platform=x11 \
     --use-angle=gl \
@@ -60,6 +65,28 @@ chmod +x ~/scripts/chrome-dgpu
 | `__GLX_VENDOR_LIBRARY_NAME=nvidia` | GLX dispatcher に NVIDIA を選ばせる (Xwayland経路) |
 | `__EGL_VENDOR_LIBRARY_FILENAMES=...` | EGL ICD として NVIDIA を選ばせる |
 | `__VK_LAYER_NV_optimus=NVIDIA_only` | NVIDIA Vulkan ICD が iGPU を列挙しないようにする |
+| `GTK_IM_MODULE=fcitx` | GTK 統合経由の IME に fcitx を選ぶ |
+| `QT_IM_MODULE=fcitx` | Qt 統合経由の IME に fcitx を選ぶ |
+| `XMODIFIERS=@im=fcitx` | XIM サーバ名として fcitx を指定 |
+
+### IME (fcitx5 等) のセッション全体への適用
+
+wrapper だけでなく、セッション全体で同じ env を有効にしたい場合 (Steam,
+Discord 等の他 Xwayland アプリのため):
+
+```sh
+mkdir -p ~/.config/plasma-workspace/env
+cat > ~/.config/plasma-workspace/env/fcitx5.sh <<'EOF'
+#!/bin/sh
+export GTK_IM_MODULE=fcitx
+export QT_IM_MODULE=fcitx
+export XMODIFIERS=@im=fcitx
+EOF
+chmod +x ~/.config/plasma-workspace/env/fcitx5.sh
+```
+
+ログアウト → 再ログインで反映。詳細は
+[fcitx5 / IME が Xwayland 経路で効かない](/troubleshooting/ime-broken-on-xwayland/)。
 
 ## .desktop オーバーライド
 

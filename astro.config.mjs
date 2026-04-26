@@ -72,6 +72,7 @@ export default defineConfig({
 						{ label: '黒画面からの復旧', slug: 'troubleshooting/black-screen-recovery' },
 						{ label: 'GPU process crash limit', slug: 'troubleshooting/gpu-process-crash' },
 						{ label: 'dma-buf import failure', slug: 'troubleshooting/dma-buf-failure' },
+						{ label: 'IME (fcitx5) が Xwayland で効かない', slug: 'troubleshooting/ime-broken-on-xwayland' },
 						{ label: '既知の問題リスト', slug: 'troubleshooting/known-issues' },
 					],
 				},
