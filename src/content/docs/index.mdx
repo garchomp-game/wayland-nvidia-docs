@@ -1,0 +1,71 @@
+---
+title: Wayland × NVIDIA 完全攻略
+description: Kubuntu 26.04 / Plasma 6 / NVIDIA proprietary 環境で、Optimus ノートのdGPUをアプリ単位で実用稼働させるための包括的ドキュメント
+template: splash
+hero:
+  tagline: Optimus ノートで Wayland × NVIDIA を「ちゃんと動かす」ための知識と手順
+  image:
+    file: ../../assets/houston.webp
+  actions:
+    - text: はじめに
+      link: /intro/about/
+      icon: right-arrow
+    - text: 講義から読む
+      link: /lectures/01-graphics-stack/
+      icon: open-book
+      variant: secondary
+    - text: ケーススタディ
+      link: /case-study/journey/
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid } from '@astrojs/starlight/components';
+
+## このサイトで分かること
+
+<CardGrid stagger>
+	<Card title="なぜWaylandでNVIDIAは難しいのか" icon="information">
+		KMS / GBM / dma-buf / EGL のレイヤーを順に解きほぐし、X11時代と
+		何が変わったかを根本から説明します。
+	</Card>
+	<Card title="Optimus機構の正体" icon="puzzle">
+		MUX付き / MUXless の差、PRIME render offload、reverse PRIME、
+		それぞれが Wayland コンポジタにどう影響するかを整理します。
+	</Card>
+	<Card title="アプリ単位でdGPUを使う" icon="rocket">
+		`__NV_PRIME_RENDER_OFFLOAD=1` を起点にした wrapper スクリプトと
+		`.desktop` オーバーライドの体系的な使い方。
+	</Card>
+	<Card title="壊さない開発手順" icon="approve-check">
+		黒画面に陥らないための事前バックアップ・TTYリカバリ・段階的検証の
+		プロトコルを最初に整備してから手を動かします。
+	</Card>
+	<Card title="検証ツールキット" icon="setting">
+		`nvidia-smi` の実用的な使い方、`/proc/<pid>/maps` の読み方、
+		`chrome://gpu` の解読、power draw による自動判定スクリプト。
+	</Card>
+	<Card title="アプリ別レシピ" icon="document">
+		Chrome、Electron、Steam、Blender、OBS — それぞれに必要な
+		フラグと環境変数、よくあるハマりどころ。
+	</Card>
+</CardGrid>
+
+## 想定読者
+
+- Kubuntu 26.04 (またはUbuntu系) + Plasma 6 + NVIDIA proprietary driver を
+  使っているデスクトップ/ノートユーザー。
+- Linux のグラフィックススタックの仕組みを「呪文」ではなく構造として
+  理解したい人。
+- 「`prime-select nvidia` が効かない」「アプリがどうしても iGPU で動く」
+  という現象に困っている人。
+- 過去に `/etc/X11/xorg.conf` を直接編集して再インストールに至った人。
+
+## ナビゲーション指針
+
+| 目的 | おすすめの読み順 |
+| --- | --- |
+| いますぐ動かしたい | [診断チェックリスト](/practical/diagnosis/) → [per-app offload](/practical/per-app-offload/) → [Chrome レシピ](/apps/chrome/) |
+| しっかり理解したい | [Linux Graphics Stack](/lectures/01-graphics-stack/) から順に [講義](/lectures/) を読破 |
+| 同じハマり方をしている | [ケーススタディ](/case-study/journey/) で経緯を追う |
+| 今すぐ壊れた | [Black Screen Recovery](/troubleshooting/black-screen-recovery/) |
